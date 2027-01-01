@@ -1,5 +1,5 @@
 // 인터넷이 없어도 열리게. 연결되면 항상 새 파일을 먼저 가져온다
-const C='layer2027-bafd60d80f',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];
+const C='layer2027-323915fb6c',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('layer2027-')&&x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!='GET')return;

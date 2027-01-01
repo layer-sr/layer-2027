@@ -2188,10 +2188,18 @@ html body main#app li.ag>.tw{flex:none;margin:0 8px 0 auto!important;padding:0 0
 html body main#app li.ag>.tw>span{font-size:12px!important;color:#888;line-height:1.5}
 html body main#app li.ag>.tw.tw>span.k{color:inherit!important}
 html body main#app li.ag>.tw.tw>span.l{translate:0 4px}
+
+html body main#app .home .hab button[data-old][data-d]{opacity:.28!important;cursor:default}
+html body dialog#dlg#dlg form#df[data-vw]{cursor:pointer}
+html body dialog#dlg#dlg form#df[data-vw]>.row.act{display:flex!important;justify-content:space-between!important;align-items:center!important}
+html body dialog#dlg#dlg form#df[data-vw]>.row.act button{display:inline-block!important;visibility:visible!important;opacity:1!important;width:auto!important;flex:none}
+html body dialog#dlg#dlg form#df[data-vw]>.row.act .dels{display:flex;gap:4px}
+html body dialog#dlg#dlg form#df[data-vw] .fl>em{white-space:pre-wrap;overflow-wrap:anywhere}
 </style></head><body><main id="app"></main><dialog id="dlg"></dialog>
 <script type="text/app">
 // 메뉴를 옮겨도 방문 기록을 쌓지 않는다 (아이폰 가장자리 밀기로 전에 본 메뉴가 나오지 않게)
-const nav=h=>{h=String(h).replace(/^#/,'');if(location.hash.slice(1)!=h)location.replace(location.href.split('#')[0]+'#'+h)};
+const nav=h=>{h=String(h).replace(/^#/,'');if(location.hash.slice(1)==h)return;const u=location.href.split('#')[0]+'#'+h;
+try{history.replaceState(null,'',u);setTimeout(()=>dispatchEvent(new HashChangeEvent('hashchange')),0)}catch(_){location.replace(u)}};
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const day=(n,b=new Date())=>new Date(b.getFullYear(),b.getMonth(),b.getDate()+n);
@@ -2350,7 +2358,7 @@ return `<div class="wg"><div><small>${W[now.getDay()]}요일</small><strong>${no
 function say(){const t=key(day(0)),b=S.ev.find(v=>v.t=='bd'&&v.d.slice(5)==t.slice(5)),c=S.ev.filter(v=>v.t=='sch'&&v.d==t).sort((a,b)=>(a.h||'').localeCompare(b.h||''))[0];
 return b?`오늘은 ${e(b.n)} 생일이야! ${CAKE}`:c?`오늘 ${c.h||''}<br>‘${e(c.n)}’ 있는 날!`:'오늘도<br>반가워!'}
 function habits(){const n=day(0),mon=day(-((n.getDay()+6)%7)+week*7),ds=[...Array(7)].map((_,i)=>day(i,mon));
-return `<div class="scroll"><table><tr><th>${ds[0].getMonth()+1}/${ds[0].getDate()}~${ds[6].getMonth()+1}/${ds[6].getDate()}</th>${ds.map(d=>`<th>${W[d.getDay()]}</th>`).join('')}</tr>${S.habits.map((h,i)=>`<tr><td>${e(h)}</td>${ds.map(d=>{const k=key(d),on=S.chk[k+'|'+h];const md=h=='일기'&&(S.mood||{})[k];return `<td><button class="${md?'md':on?'on':''}" data-h="${i}" data-d="${k}"${k>key(day(0))?' disabled':''} aria-label="${e(h)} ${k}" aria-pressed="${!!(on||md)}">${md||'✿'}</button></td>`}).join('')}</tr>`).join('')}</table></div>
+return `<div class="scroll"><table><tr><th>${ds[0].getMonth()+1}/${ds[0].getDate()}~${ds[6].getMonth()+1}/${ds[6].getDate()}</th>${ds.map(d=>`<th>${W[d.getDay()]}</th>`).join('')}</tr>${S.habits.map((h,i)=>`<tr><td>${e(h)}</td>${ds.map(d=>{const k=key(d),on=S.chk[k+'|'+h];const md=h=='일기'&&(S.mood||{})[k];return `<td><button class="${md?'md':on?'on':''}" data-h="${i}" data-d="${k}"${k.slice(0,7)<key(day(0)).slice(0,7)?' data-old disabled':k>key(day(0))?' disabled':''} aria-label="${e(h)} ${k}" aria-pressed="${!!(on||md)}">${md||'✿'}</button></td>`}).join('')}</tr>`).join('')}</table></div>
 `}
 
 const names={plan:'일정',life:'기록',library:'아카이브',money:'가계부',archive:'요약',settings:'설정',calendar:'전체 캘린더'};
@@ -3667,6 +3675,28 @@ new MutationObserver(sync).observe(D,{childList:true,subtree:true});
 D.addEventListener('click',ev=>{const f=D.querySelector('#df');if(!f||!f.querySelector('.mbtn'))return;if(ev.target.closest('.mbtn')){f.classList.contains('mopen')?shut(f):open(f)}else if(f.classList.contains('mopen')&&(!ev.target.closest('.moods')||ev.target.closest('.moods label')))setTimeout(()=>shut(f),0)});
 D.addEventListener('change',ev=>{if(ev.target.name=='mood'){sync();shut(ev.target.form)}});
 for(const t of ['pointerdown','mousedown'])D.addEventListener(t,ev=>{if(ev.target.closest('#df .mbtn'))ev.preventDefault()})})();
+</script>
+<script type="text/app">
+// 달력의 일정 · 할 일: 누르면 먼저 보기 화면, 내용이나 '수정'을 누르면 수정 화면
+(()=>{const D=document.querySelector('#dlg');let skip=false,src=null,cur=null;
+const day1=d=>d.slice(0,4)+'.'+fdl(d);
+const view=v=>{const todo=S.todo.includes(v),rows=[['이름',v.n]],add=(a,b)=>b&&rows.push([a,b]);
+if(todo){add('날짜',v.d?day1(v.d)+(v.h?' '+v.h:''):'언젠가');if(v.imp)add('중요','중요');if(v.done)add('상태','완료')}
+else{const n=span(v);let i=0;while(v.rep&&i<n&&!starts(v,dn(sel,-i)))i++;const a=v.rep&&starts(v,dn(sel,-i))?dn(sel,-i):v.d,h=v.allday?'':v.h||'',he=v.allday?'':v.he||'';
+if(n){add('시작',day1(a)+(h?' '+h:''));add('종료',day1(dn(a,n))+(he?' '+he:''))}else{add('날짜',day1(a));add('시간',h?h+(he?' ~ '+he:''):'종일')}
+add('반복',{d:'매일',w:'매주',m:'매월'}[v.rep])}
+add('장소',v.p);add('함께',v.who);const pj=v.pj&&S.ev.find(x=>x.id==v.pj);add('프로젝트',pj&&pj.n);add('메모',v.memo);
+const title=todo?'할 일':{bd:'생일',dd:'D-day'}[v.t]||'일정';
+show2(`<form id="df" data-type="view" data-vw onsubmit="return false"><b tabindex="-1" autofocus><span>${title}</span></b>${rows.map(([a,b])=>`<div class="fl"><span>${a}</span><em>${e(b)}</em></div>`).join('')}<div class="row act"><span class="dels">${v.rep&&!todo?'<button type="button" class="del" data-vdel="one">이번만 삭제</button><button type="button" class="del" data-vdel="all">전체 삭제</button>':'<button type="button" class="del" data-vdel="all">삭제</button>'}</span><button type="button" class="main" data-vedit>수정</button></div></form>`)};
+// 원래의 수정 창을 연다 (저장·삭제 규칙은 그대로 쓴다)
+const edit=()=>{const el=src&&src.isConnected?src:document.querySelector(`#app [data-edit="${cur}"]`);D.close();if(!el)return;skip=true;el.click();skip=false};
+addEventListener('click',ev=>{if(skip||!ev.target.closest)return;const f=ev.target.closest('form#df[data-vw]');
+if(f){ev.preventDefault();ev.stopImmediatePropagation();const b=ev.target.closest('[data-vdel]');
+ if(b){if(!b.dataset.ask){b.dataset.ask=1;b.textContent='정말 삭제?';return}const one=b.dataset.vdel=='one';edit();
+  const find=()=>D.querySelector(one?'#df .act .del.one':'#df .act .del:not(.one)');const x=find();if(x){x.click();const y=D.open&&find();if(y)y.click()}return}
+ return edit()}
+if(location.hash!='#plan'||ptab!='cal'||ev.target.closest('input,button,label'))return;const li=ev.target.closest('#app li'),el=li&&li.querySelector('[data-edit]');if(!el)return;
+const v=[...S.ev,...S.todo].find(x=>x.id==el.dataset.edit);if(!v||v.t=='pj')return;ev.preventDefault();ev.stopImmediatePropagation();src=el;cur=v.id;view(v)},true)})();
 </script>
 <script>
 // 저장소: 용량이 큰 IndexedDB를 쓴다. 기록을 먼저 읽어 온 다음에 앱을 시작한다.
