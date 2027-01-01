@@ -2180,6 +2180,13 @@ html body dialog#dlg#dlg:not(.pgv):not(.side) form#df{min-height:0!important}
 html body dialog#dlg#dlg #df .dt.dte>.repb{translate:7.5px 0!important}
 
 html body dialog#dlg.habsum .hsf.hsd2{display:flex!important;justify-content:space-between!important;align-items:center!important}
+
+html body main#app li.ag:has(>.tw){display:flex!important;flex-wrap:nowrap!important}
+html body main#app li.ag:has(>.tw)>button[data-del]{display:none!important}
+html body main#app li.ag:has(>.tw)>[data-edit]{flex:1 1 0!important;min-width:0}
+html body main#app li.ag>.tw{flex:none;margin:0 8px 0 auto!important;padding:0 0 0 10px!important;display:flex;flex-direction:column;align-items:flex-end;align-self:center;white-space:nowrap}
+html body main#app li.ag>.tw>span{font-size:13px!important;line-height:1.5}
+html body main#app li.ag>.tw>span+span{font-size:12px!important;color:#888}
 </style></head><body><main id="app"></main><dialog id="dlg"></dialog>
 <script type="text/app">
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
@@ -2304,6 +2311,10 @@ const starts=(v,k)=>{if((v.skip||[]).includes(k))return false;if(v.d==k)return t
 return v.rep=='d'||(v.rep=='w'&&a.getDay()==b.getDay())||(v.rep=='m'&&b.getDate()==Math.min(a.getDate(),new Date(b.getFullYear(),b.getMonth()+1,0).getDate()))};
 const on=(v,k)=>{if(!v.d)return false;for(let i=0,n=span(v);i<=n;i++)if(starts(v,dn(k,-i)))return true;return false};
 const ended=v=>{if(!on(v,key(day(0)))||v.allday||!v.he||(span(v)&&!starts(v,dn(key(day(0)),-span(v)))))return false;const [h,m]=v.he.split(':').map(Number),n=new Date();return n.getHours()*60+n.getMinutes()>=h*60+m};
+// 일정 칸 오른쪽의 시간 (두 줄). 이어지는 일정은 첫날 '시작', 마지막 날 '종료', 사이는 '종일'
+const when2=(v,k)=>{const n=span(v);let i=0;while(i<n&&!starts(v,dn(k,-i)))i++;let a='종일',b='';
+if(!v.allday){if(!n){if(v.h){a=v.h;b=v.he||''}}else if(i==0&&v.h){a='시작';b=v.h}else if(i==n&&v.he){a='종료';b=v.he}}
+return `<span class="tw"><span>${a}</span>${b?`<span>${b}</span>`:''}</span>`};
 // 홈에서 할 일을 체크해 사라지면 5초 동안 되돌리기 아이콘을 보여 준다
 let undoIds=[],undoT;
 const undoBtn=()=>undoIds.length?'<button type="button" class="undo" data-tundo aria-label="되돌리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12a7.500 7.500 0 1 0 2.300-5.400M6.500 3.500v3.800h3.800"/></svg></button>':'';
@@ -2712,7 +2723,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest&&ev.target.closest('
 function plan(){let body;
 {const evs=S.ev.filter(v=>(v.t=='bd'?v.d.slice(5)==sel.slice(5):on(v,sel))&&inCf(v)).sort((a,b)=>(a.h||'').localeCompare(b.h||''));
 const td=S.todo.filter(v=>inCf(v,1)).sort((a,b)=>!!a.done-!!b.done||!!b.imp-!!a.imp||(a.d||'9').localeCompare(b.d||'9'));
-const rows=[...evs.map(v=>`<li class="ag"><i class="ic ${v.t=='sch'?'sq':''}">${{bd:CAKE,pj:FLAG,dd:'★'}[v.t]||''}</i>${ed(v,`${span(v)?fdl(v.d)+'~'+fdl(v.de):v.h?v.h+(v.he?'~'+v.he:''):(v.allday?'종일':'')} ${e(v.n)}${v.p?' @'+e(v.p):''}${v.rep?` <span class="rp">${{d:'매일',w:'매주',m:'매월'}[v.rep]}</span>`:''}${sub(pjn(v),v.who)}`)}<button data-del="${v.id}" aria-label="삭제">×</button></li>`),...td.map(v=>`<li class="ag ${v.imp&&!v.done?'imp':''}"><input type="checkbox" data-done="${v.id}" ${v.done?'checked':''} aria-label="완료">${ed(v,(v.done?`<s>${e(v.n)}</s>`:e(v.n))+sub(pjn(v)))}<small>${v.d==key(day(0))?'오늘':v.d==key(day(1))?'내일':v.d==key(day(2))?'모레':v.d&&v.d<key(day(0))&&!v.done?'과거':v.d?fdl(v.d):'언젠가'}</small><button data-deltodo="${v.id}" aria-label="삭제">×</button></li>`)];
+const rows=[...evs.map(v=>`<li class="ag"><i class="ic ${v.t=='sch'?'sq':''}">${{bd:CAKE,pj:FLAG,dd:'★'}[v.t]||''}</i>${ed(v,`${e(v.n)}${v.p?' @'+e(v.p):''}${v.rep?` <span class="rp">${{d:'매일',w:'매주',m:'매월'}[v.rep]}</span>`:''}${sub(pjn(v),v.who)}`)}${when2(v,sel)}<button data-del="${v.id}" aria-label="삭제">×</button></li>`),...td.map(v=>`<li class="ag ${v.imp&&!v.done?'imp':''}"><input type="checkbox" data-done="${v.id}" ${v.done?'checked':''} aria-label="완료">${ed(v,(v.done?`<s>${e(v.n)}</s>`:e(v.n))+sub(pjn(v)))}<small>${v.d==key(day(0))?'오늘':v.d==key(day(1))?'내일':v.d==key(day(2))?'모레':v.d&&v.d<key(day(0))&&!v.done?'과거':v.d?fdl(v.d):'언젠가'}</small><button data-deltodo="${v.id}" aria-label="삭제">×</button></li>`)];
 body=`<div class="plan"><div>${cal(true)}</div><div class="side" data-cfv="${cf}"><h3>${sel==key(day(0))?'오늘':fdl(sel)}</h3><ul>${[...rows.slice(0,evs.length),...rows.slice(evs.length).filter((_,i)=>td[i].d==sel),...(cf=='all'||cf=='new'?(S.ch||[]).filter(v=>v.d==sel):[]).map(v=>`<li class="ag new52" data-chid="${v.id}" role="button" tabindex="0"><i class="ic">${NEWI}</i><span>${e(v.n)}</span></li>`)].join('')||`<li>${cf=='todo'?'할 일이':cf=='new'?'새로운 시도가':'일정이'} 없어요</li>`}</ul><h3 class="allh">전체 할 일</h3>${(()=>{const a=rows.slice(evs.length).filter((_,i)=>!td[i].done&&td[i].d!=key(day(0))&&td[i].d!=sel);return `<ul>${(tdAll?a:a.slice(0,5)).join('')||'<li>할 일이 없어요</li>'}${a.length>5?`<li class="tdrow"><button type="button" class="tdmore" data-tdmore>${tdAll?'접기':'+ 더보기 ('+(a.length-5)+')'}</button></li>`:''}</ul>`})()}<details ${doneOpen?'open':''} ontoggle="doneOpen=this.open"><summary>✓ 완료한 할 일 (${td.filter(v=>v.done).length})</summary>${(()=>{const m={};td.forEach((v,i)=>{if(v.done){const k=(v.doneAt||v.d||'').slice(0,7);(m[k]=m[k]||[]).push(rows[evs.length+i])}});return Object.keys(m).sort().reverse().map(k=>`<details style="margin-left:10px" ${openM[k]?'open':''} ontoggle="openM['${k}']=this.open"><summary>${k.slice(0,4)}.${k.slice(5,7)} (${m[k].length})</summary><ul>${m[k].join('')}</ul></details>`).join('')||'<p>아직 없어요</p>'})()}</details><div class="row" style="justify-content:flex-end"><button class="main" data-new="ev">＋ 일정</button></div></div></div>`}
 return `<section>${body}</section>`}
 function render(){const p=location.hash.slice(1),A=$('#app');
