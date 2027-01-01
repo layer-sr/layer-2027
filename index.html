@@ -2212,9 +2212,9 @@ html[data-mode=alien] body input[type=checkbox][data-done]:not(:checked){opacity
 html[data-mode=alien] body input[type=checkbox][data-done]::before,html[data-mode=alien] body input[type=checkbox][data-done]::after,html[data-mode=alien] body dialog#dlg#dlg .rck.rckd>.rcka::before{content:none!important}
 html body main#app .setp .setbox.sws.mds{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 html body main#app .setp .setbox.fts{display:flex;flex-direction:column;padding:4px 16px!important}
-html body main#app .setp .fts button,html body main#app .setp .fts label{display:flex;align-items:center;justify-content:space-between;width:100%;height:40px;padding:0!important;margin:0;background:none!important;border:0!important;box-shadow:none!important;font-size:13px!important;color:#141414;cursor:pointer}
+html body main#app .setp .fts button{display:flex;align-items:center;justify-content:space-between;width:100%;height:40px;padding:0!important;margin:0;background:none!important;border:0!important;box-shadow:none!important;font-size:13px!important;color:#141414;cursor:pointer}
 html body main#app .setp .fts button[aria-pressed=true]::after{content:'✓';font-size:13px}
-html body main#app .setp .fts label{color:#999;font-size:12px!important}
+html body main#app .setp .fts button.fadd{color:#999;font-size:12px!important}
 </style></head><body><main id="app"></main><dialog id="dlg"></dialog>
 <script type="text/app">
 // 메뉴를 옮겨도 방문 기록을 쌓지 않는다 (아이폰 가장자리 밀기로 전에 본 메뉴가 나오지 않게)
@@ -3740,9 +3740,12 @@ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=MODES[S.
 function lookSettings(){const md=S.mode||'',ft=S.font||'',mine=FONTS.mine,nm=mine?mine.name.replace(/\.(ttf|otf|woff2?)$/i,''):'';
 const dot=k=>k?`<svg data-keep viewBox="10 8 60 60" width="26" height="26" aria-hidden="true">${MODES[k].art}</svg>`:'<i data-keep style="background:#e4e4e2"></i>';
 return `<h3 class="seth">모드</h3><div class="setbox sws mds">${['',...Object.keys(MODES)].map(k=>`<button type="button" data-mode="${k}" aria-pressed="${md==k}">${dot(k)}<span>${k?MODES[k].n:'없음'}</span></button>`).join('')}</div>
-<h3 class="seth">글꼴</h3><div class="setbox fts">${[['','기본'],['neujot','느좋체'],...(mine?[['mine',nm]]:[])].map(([k,n])=>`<button type="button" data-font-k="${k}" aria-pressed="${ft==k}"><span>${e(n)}</span></button>`).join('')}<label><input type="file" data-fontfile hidden><span>${mine?'다른 파일 불러오기':'파일에서 불러오기'}</span></label></div>`}
+<h3 class="seth">글꼴</h3><div class="setbox fts">${[['','기본'],['neujot','느좋체'],...(mine?[['mine',nm]]:[])].map(([k,n])=>`<button type="button" data-font-k="${k}" aria-pressed="${ft==k}"><span>${e(n)}</span></button>`).join('')}<button type="button" class="fadd" data-fontadd><span>${mine?'다른 파일 불러오기':'파일에서 불러오기'}</span></button></div>`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-font-k]');if(b){if(b.dataset.fontK)S.font=b.dataset.fontK;else delete S.font;save();FONTS.use()}if(ev.target.closest('[data-mode],[data-skin],[data-dark]'))setTimeout(()=>{look();document.querySelectorAll('.glowrow').forEach(e=>e.remove());render()})});
-document.addEventListener('change',ev=>{const i=ev.target.closest('[data-fontfile]');if(i&&i.files[0])FONTS.pick(i.files[0])});
+// 파일 창이 열린 동안 설정 화면이 다시 그려져도 선택이 사라지지 않게, 입력칸은 화면 밖에 하나만 둔다
+const fp=document.createElement('input');fp.type='file';fp.setAttribute('data-fontfile','');fp.tabIndex=-1;fp.setAttribute('aria-hidden','true');fp.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';document.body.appendChild(fp);
+fp.addEventListener('change',()=>{const f=fp.files[0];if(f)FONTS.pick(f).then(()=>fp.value='')});
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-fontadd]'))fp.click()});
 look();render();
 </script>
 <script>
