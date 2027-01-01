@@ -2178,6 +2178,8 @@ html body dialog#dlg#dlg .qposf>span{position:static!important;font-size:12px!im
 html body dialog#dlg#dlg .qposf>input{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;height:28px!important;min-height:0!important;font-size:13px!important;flex:1;min-width:0}
 html body dialog#dlg#dlg:not(.pgv):not(.side) form#df{min-height:0!important}
 html body dialog#dlg#dlg #df .dt.dte>.repb{translate:7.5px 0!important}
+
+html body dialog#dlg.habsum .hsf.hsd2{display:flex!important;justify-content:space-between!important;align-items:center!important}
 </style></head><body><main id="app"></main><dialog id="dlg"></dialog>
 <script type="text/app">
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
@@ -2402,7 +2404,7 @@ for(let i=1;i<=a.last;i++){const k=ym+'-'+pad(i),on=hdone(h,k);c+=`<button type=
 const moods=h==MOODK?['😍','😆','🙂','🫩','😢','🤒','🤯','🤬'].map(x=>`${x} ${Object.keys(S.mood||{}).filter(k=>k.startsWith(ym)&&S.mood[k]==x).length}`).join('  '):'';
 D.className='habsum';
 D.innerHTML=`<h3>${e(h)}<small>${a.y}.${pad(a.m)}</small></h3><div class="hsg">${c}</div>
-<p>${h==MOODK?moods:`${a.c}일 · 최장 연속 ${a.best}일`}</p>${h=='일기'?`<div class="mcnt">${faceCounts(ym)}</div>`:''}${h==MOODK||h=='일기'?'':!S.habits.includes(h)?'<div class="hsf"><button type="button" data-hsdel>기록 삭제</button><button type="button" class="main" data-hsre>다시 시작</button></div>':ym==t.slice(0,7)?'<div class="hsf"><button type="button" data-hsstop>중단</button></div>':''}`;
+<p>${h==MOODK?moods:`${a.c}일 · 최장 연속 ${a.best}일`}</p>${h=='일기'?`<div class="mcnt">${faceCounts(ym)}</div>`:''}${h==MOODK||h=='일기'?'':`<div class="hsf hsd2"><button type="button" class="del" data-hsdel>삭제</button>${!S.habits.includes(h)?'<button type="button" class="main" data-hsre>다시 시작</button>':ym==t.slice(0,7)?'<button type="button" data-hsstop>중단</button>':''}</div>`}`;
 if(!D.open)D.showModal()}
 document.addEventListener('click',ev=>{const q=x=>ev.target.closest&&ev.target.closest(x);let el;
 if(el=q('[data-hsname]'))return hsum(el.dataset.hsname,el.dataset.hsym);
@@ -2412,7 +2414,7 @@ if(hsn==MOODK){const L=['','😍','😆','🙂','🫩','😢','🤒','🤯','�
 save();render();return hsum(hsn,hsm)}
 if(el=q('[data-hsstop]')){stopHabit(hsn);save();$('#dlg').close();render();return}
 if(el=q('[data-hsre]')){if(!startHabit(hsn)){el.closest('.hsf').insertAdjacentHTML('beforebegin',$('#dlg .hfull')?'':`<p class="hfull">일기 빼고 ${MAXH-1}개까지예요. 하나를 중단해 주세요</p>`);return}save();$('#dlg').close();render();return}
-if(el=q('[data-hsdel]')){if(el.textContent!='정말 삭제?'){el.textContent='정말 삭제?';return}for(const k in S.chk)if(k.slice(11)==hsn)delete S.chk[k];if(S.stopped)delete S.stopped[hsn];save();$('#dlg').close();render()}});
+if(el=q('[data-hsdel]')){if(el.textContent!='정말 삭제?'){el.textContent='정말 삭제?';return}for(const k in S.chk)if(k.slice(11)==hsn)delete S.chk[k];S.habits=S.habits.filter(x=>x!=hsn);if(S.stopped)delete S.stopped[hsn];save();$('#dlg').close();render()}});
 // "+" on the 습관 tab adds a habit
 document.addEventListener('click',ev=>{if(!(ev.target.closest&&ev.target.closest('[data-new="hab"]')))return;ev.stopPropagation();ev.preventDefault();const D=$('#dlg');D.className='habsum';
 if(S.habits.length>=MAXH){D.innerHTML=`<p style="text-align:center;margin:0">습관은 일기 빼고 ${MAXH-1}개까지예요<br>하나를 중단하면 새로 넣을 수 있어요</p>`;if(!D.open)D.showModal();return}
@@ -3538,11 +3540,15 @@ const sync=()=>{const t=plain(ed).trim()?plain(ed):'';ta.value=t||(pics.length?'
 const show=()=>{box.querySelector('.rim').innerHTML=pics.map((u,i)=>`<span><img src="${e(u)}" alt=""><button type="button" data-rt="nopic" data-i="${i}" aria-label="사진 ${i+1} 삭제">×</button></span>`).join('');box.querySelector('.rtp').classList.toggle('full',pics.length>=2)};
 if(carry.length){pics=pics.concat(carry).slice(0,2);carry=[]}show();sync();f._rt={ed,sync,room:()=>2-pics.length,add:v=>{if(pics.length<2){pics.push(v);show();sync()}},drop:i=>{pics.splice(i,1);show();sync()},warn:m=>{const w=box.querySelector('.rtw');w.textContent=m;w.hidden=!m}};
 ed.addEventListener('input',()=>{f._rt.warn('');sync();mark()});
+const ti=f.querySelector('input[name=title]');if(ti){ti.enterKeyHint='next';ti.addEventListener('keydown',ev=>{if(ev.key!='Enter')return;ev.preventDefault();noZoom(ed);ed.focus();caret(ed.firstElementChild&&ed.firstElementChild.tagName=='DIV'&&!ed.firstElementChild.className?ed.firstElementChild:ed)})}
 ed.addEventListener('paste',ev=>{ev.preventDefault();document.execCommand('insertText',false,(ev.clipboardData||{getData:()=>''}).getData('text/plain'))});
 ed.addEventListener('drop',ev=>ev.preventDefault())};
 const view=f=>{const b=f.querySelector('.nvb');if(!b)return;const k=keyOf(f),text=f.dataset.type=='diary'?S.diary[f.dataset.date]:((S.notes||[]).find(x=>x.id==f.dataset.id)||{}).n,r=S.rich[k],pic=[].concat(S.pic[k]||[]);
 if(r&&r.t===text&&r.h){b.innerHTML=clean(r.h);b.classList.add('rich')}else if(pic.length&&text=='사진')b.textContent='';
-for(const u of pic){const i=document.createElement('img');i.className='rvp';i.alt='';i.src=u;b.appendChild(i)}};
+for(const u of pic){const i=document.createElement('img');i.className='rvp';i.alt='';i.src=u;b.appendChild(i)}
+b.addEventListener('click',ev=>{if(ev.target.closest('.rcka,.tga')||String(getSelection()))return;const btn=f.querySelector('[data-nedit],[data-dedit]');if(!btn)return;const o=b.getBoundingClientRect(),x=ev.clientX-o.left,y=ev.clientY-o.top;btn.click();
+ queueMicrotask(()=>{const g=D.querySelector('form#df');if(!g||!g._rt)return;const ed=g._rt.ed;noZoom(ed);ed.focus();const q=ed.getBoundingClientRect(),r=document.caretRangeFromPoint&&document.caretRangeFromPoint(q.left+x,q.top+y);
+ if(r&&ed.contains(r.startContainer)&&r.startContainer!=ed){const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}else caret(ed,true)})})};
 // 일기 ↔ 메모를 바꿔도 넣은 사진은 따라간다
 let carry=[];document.addEventListener('change',ev=>{const f=D.querySelector('form#df');if(ev.target.name!='rk'||!f||!f._rt)return;const had=exists(f)?[].concat(S.pic[keyOf(f)]||[]):[];carry=((f._rich||{}).p||[]).filter(u=>!had.includes(u));const ta=f.querySelector('textarea[name=n]');if(!plain(f._rt.ed).trim())ta.value=''},true);
 const run=()=>{const f=D.querySelector('form#df');if(!f||f.dataset.rtx||f.dataset.quick||!['note','diary'].includes(f.dataset.type))return;f.dataset.rtx=1;D.style.setProperty('--fs',([16,18].includes(S.fs)?S.fs:13)+'px');if(f.querySelector('textarea'))edit(f);else view(f)};
