@@ -2185,10 +2185,13 @@ html body main#app li.ag:has(>.tw){display:flex!important;flex-wrap:nowrap!impor
 html body main#app li.ag:has(>.tw)>button[data-del]{display:none!important}
 html body main#app li.ag:has(>.tw)>[data-edit]{flex:1 1 0!important;min-width:0}
 html body main#app li.ag>.tw{flex:none;margin:0 8px 0 auto!important;padding:0 0 0 10px!important;display:flex;flex-direction:column;align-items:flex-end;align-self:center;white-space:nowrap}
-html body main#app li.ag>.tw>span{font-size:13px!important;line-height:1.5}
-html body main#app li.ag>.tw>span+span{font-size:12px!important;color:#888}
+html body main#app li.ag>.tw>span{font-size:12px!important;color:#888;line-height:1.5}
+html body main#app li.ag>.tw.tw>span.k{color:inherit!important}
+html body main#app li.ag>.tw.tw>span.l{translate:0 4px}
 </style></head><body><main id="app"></main><dialog id="dlg"></dialog>
 <script type="text/app">
+// 메뉴를 옮겨도 방문 기록을 쌓지 않는다 (아이폰 가장자리 밀기로 전에 본 메뉴가 나오지 않게)
+const nav=h=>{h=String(h).replace(/^#/,'');if(location.hash.slice(1)!=h)location.replace(location.href.split('#')[0]+'#'+h)};
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const day=(n,b=new Date())=>new Date(b.getFullYear(),b.getMonth(),b.getDate()+n);
@@ -2314,7 +2317,8 @@ const ended=v=>{if(!on(v,key(day(0)))||v.allday||!v.he||(span(v)&&!starts(v,dn(k
 // 일정 칸 오른쪽의 시간 (두 줄). 이어지는 일정은 첫날 '시작', 마지막 날 '종료', 사이는 '종일'
 const when2=(v,k)=>{const n=span(v);let i=0;while(i<n&&!starts(v,dn(k,-i)))i++;let a='종일',b='';
 if(!v.allday){if(!n){if(v.h){a=v.h;b=v.he||''}}else if(i==0&&v.h){a='시작';b=v.h}else if(i==n&&v.he){a='종료';b=v.he}}
-return `<span class="tw"><span>${a}</span>${b?`<span>${b}</span>`:''}</span>`};
+const lab=a=='시작'||a=='종료',x=(t,c)=>`<span${c?` class="${c}"`:''}>${t}</span>`;
+return `<span class="tw">${lab?x(a,'k l')+x(b):a=='종일'?x(a,'k'):x(a,'k')+(b?x('~'+b,'k'):'')}</span>`};
 // 홈에서 할 일을 체크해 사라지면 5초 동안 되돌리기 아이콘을 보여 준다
 let undoIds=[],undoT;
 const undoBtn=()=>undoIds.length?'<button type="button" class="undo" data-tundo aria-label="되돌리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12a7.500 7.500 0 1 0 2.300-5.400M6.500 3.500v3.800h3.800"/></svg></button>':'';
@@ -2324,7 +2328,7 @@ document.addEventListener('click',ev=>{if(!(ev.target.closest&&ev.target.closest
 addEventListener('hashchange',undoClear);
 // 홈의 일정·할 일 칸을 누르면 달력으로 간다 (체크, 되돌리기, 생일 확인 버튼은 제외)
 document.addEventListener('click',ev=>{const t=ev.target,box=!location.hash.slice(1)&&t.closest&&t.closest('.home section.wdg');if(!box||t.closest('input,button,label,.bdpop,h2'))return;
-const li=t.closest('li');if(li&&li.querySelector('input')&&ev.clientX<li.getBoundingClientRect().left+34)return;ptab='cal';pid=0;sel=key(day(0));M=day(0);location.hash='plan'});
+const li=t.closest('li');if(li&&li.querySelector('input')&&ev.clientX<li.getBoundingClientRect().left+34)return;ptab='cal';pid=0;sel=key(day(0));M=day(0);nav('plan')});
 // 홈의 일정·할 일 칸은 비어 있어도 늘 다섯 줄
 const rl=t=>`<li class="ag rest"><span>${t}</span></li>`;
 const five=a=>a.join('')+'<li class="ag blank" aria-hidden="true"><i class="ic sq"></i><span>&nbsp;</span></li>'.repeat(Math.max(0,5-a.length));
@@ -2967,7 +2971,7 @@ if(d.ndel){if(el.textContent=='×'){el.textContent='삭제?';return}S.trash=[S.n
 if(d.nres){trashOpen=1;const x=S.trash.find(v=>v.id==d.nres);
 if(x.diary){if(S.diary[x.diary]){el.textContent='그날 새 일기가 있어요';return}S.diary[x.diary]=x.n;if(x.dt)S.dtitle={...S.dtitle,[x.diary]:x.dt};if(x.md)S.mood={...S.mood,[x.diary]:x.md};S.chk[x.diary+'|일기']=true}else S.notes=[x,...(S.notes||[])].sort((a,b)=>b.id-a.id);S.trash=S.trash.filter(v=>v.id!=d.nres)}
 if(d.nkill){if(el.textContent!='정말 삭제?'){el.textContent='정말 삭제?';return}trashOpen=1;S.trash=S.trash.filter(v=>v.id!=d.nkill)}
-if(d.open){if(+d.open){pid=+d.open;lt='root';ptab='pj'}else{pid=0;lt=d.open}location.hash=+d.open?'plan':'life';render();return}
+if(d.open){if(+d.open){pid=+d.open;lt='root';ptab='pj'}else{pid=0;lt=d.open}nav(+d.open?'plan':'life');render();return}
 if(d.pdel){if(el.textContent!='정말 삭제?'){el.textContent='정말 삭제?';return}S.ptrash=[S.ev.find(v=>v.id==d.pdel),...(S.ptrash||[])];S.ev=S.ev.filter(v=>v.id!=d.pdel);pid=0;lt='root'}
 if(d.pres){S.ev.push(S.ptrash.find(v=>v.id==d.pres));S.ptrash=S.ptrash.filter(v=>v.id!=d.pres)}
 if(d.mc){const L=['','😍','😆','🙂','🫩','😢','🤒','🤯','🤬'];S.mood={...S.mood,[d.mc]:L[(L.indexOf((S.mood||{})[d.mc]||'')+1)%9]}}
@@ -3008,7 +3012,7 @@ if('focus'in d){$('#dlg').close();$('#memo').focus();return}
 if(d.mood){S.mood={...S.mood,[key(day(0))]:d.mood}}
 if(d.rep){const v=S.money.find(v=>v.id==d.rep);S.money.push({...v,id:Date.now(),d:key(day(0))});note=e(v.n)+' 다시 기록했어요'}
 if('undo'in d){S.money.pop();note='마지막 가계부 기록을 지웠어요'}
-if('go'in d){rsel='';rgrp='date';rgo=false;pst='진행 중';gtab='msum';atab='lshelf';lsub='';lcat='전체';ddo='';soff=0;ptab='cal';pid=0;lt='root';qsort='new';qopen=[];$('#dlg').close();location.hash=d.go;render();return}
+if('go'in d){rsel='';rgrp='date';rgo=false;pst='진행 중';gtab='msum';atab='lshelf';lsub='';lcat='전체';ddo='';soff=0;ptab='cal';pid=0;lt='root';qsort='new';qopen=[];$('#dlg').close();nav(d.go);render();return}
 if('close'in d){$('#dlg').close();return}
 if(d.new=='rec'){rec('note');return}
 if(d.new=='choose'){$('#dlg').innerHTML=`<div class="row" style="justify-content:center"><button data-diary="${key(day(0))}">${DICO} 일기</button><button data-new="note">${MICO} 메모</button></div><p style="text-align:right"><button data-close>닫기</button></p>`;$('#dlg').showModal();return}
@@ -3023,7 +3027,7 @@ if(d.w)week+=+d.w;
 if(d.hd){if(el.textContent=='×'){el.textContent='삭제?';return}S.habits.splice(d.hd,1)}
 if(d.del)S.ev=S.ev.filter(v=>v.id!=d.del);
 if(d.k)draft[d.k]=+d.v;
-if('av'in d){S.av={...draft};save();location.hash='';return}
+if('av'in d){S.av={...draft};save();nav('');return}
 save();render()});
 document.addEventListener('change',ev=>{if(ev.target.id=='newtag'){addTag(ev.target);return}if(ev.target.name=='rk'){const t=$('#df textarea').value,old=S.diary[key(day(0))]||'',typed=$('#df').dataset.type=='diary'&&t.startsWith(old)?t.slice(old.length).trim():t;let tt=($('#df [name=title]')||{}).value;if($('#df').dataset.type=='diary'&&tt==((S.dtitle||{})[key(day(0))]||''))tt='';rec(ev.target.value,typed);if(tt)$('#df [name=title]').value=tt;return}const md=ev.target.dataset.msd;if(md){S.ev.find(x=>x.id==md).done=ev.target.checked;save();render();return}const mi=ev.target.dataset.ms;if(mi!=null){S.ev.find(x=>x.id==pid).ms[mi].done=ev.target.checked;save();render();return}const id=ev.target.dataset.done;if(id){S.todo.find(v=>v.id==id).done=ev.target.checked;S.todo.find(v=>v.id==id).doneAt=ev.target.checked?key(day(0)):'';save();render()}});
 document.addEventListener('keydown',ev=>{if(ev.key=='Enter'&&!ev.shiftKey&&!ev.isComposing&&ev.target.id=='memo'){ev.preventDefault();ev.target.form.requestSubmit()}});
